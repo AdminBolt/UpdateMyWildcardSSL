@@ -7,12 +7,8 @@ This script downloads renewed wildcard certificate files from GitHub and reloads
 ## What it does
 
 1. Downloads `ca.pem`, `cert.pem`, `fullchain.pem`, and `privkey.pem` from [GitHub](https://github.com/AdminBolt/UpdateMyWildcardSSL) into `/etc/ssl/bolt/`
-2. Reloads:
-   - `bolt-nginx`
-   - `vsftpd`
-   - `dovecot`
-   - `postfix`
-   - `rspamd`
+2. Reloads `bolt-nginx`, `dovecot`, `postfix`, and `rspamd`
+3. Restarts `vsftpd` (does not support reload)
 
 ## Usage
 

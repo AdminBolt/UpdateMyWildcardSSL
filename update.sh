@@ -5,7 +5,8 @@ TARGET_DIR="/etc/ssl/bolt"
 SOURCE_BASE_URL="https://raw.githubusercontent.com/AdminBolt/UpdateMyWildcardSSL/refs/heads/main/ssl/myboltip.com"
 
 FILES=(ca.pem cert.pem fullchain.pem privkey.pem)
-SERVICES=(bolt-nginx vsftpd dovecot postfix rspamd)
+SERVICES_RELOAD=(bolt-nginx dovecot postfix rspamd)
+SERVICES_RESTART=(vsftpd)
 
 if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
   echo "Run as root: sudo $0" >&2
@@ -35,9 +36,15 @@ echo "Updated SSL files in ${TARGET_DIR}:"
 ls -l "${TARGET_DIR}"
 
 echo "Reloading services..."
-for service in "${SERVICES[@]}"; do
+for service in "${SERVICES_RELOAD[@]}"; do
   echo "  systemctl reload ${service}"
   systemctl reload "${service}"
+done
+
+echo "Restarting services..."
+for service in "${SERVICES_RESTART[@]}"; do
+  echo "  systemctl restart ${service}"
+  systemctl restart "${service}"
 done
 
 echo "Done."
