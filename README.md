@@ -15,13 +15,7 @@ This script downloads renewed wildcard certificate files from GitHub and reloads
 Run on the server as root. No clone required:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AdminBolt/UpdateMyWildcardSSL/refs/heads/main/update.sh | sudo bash
-```
-
-Or, if you already have this repo:
-
-```bash
-sudo ./update.sh
+curl -fsSL "https://raw.githubusercontent.com/AdminBolt/UpdateMyWildcardSSL/refs/heads/main/update.sh?$(date +%s)" | sudo bash
 ```
 
 ## Requirements
