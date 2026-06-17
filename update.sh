@@ -2,8 +2,7 @@
 set -euo pipefail
 
 TARGET_DIR="/etc/ssl/bolt"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SOURCE_DIR="${SCRIPT_DIR}/ssl/myboltip.com"
+SOURCE_BASE_URL="https://raw.githubusercontent.com/AdminBolt/UpdateMyWildcardSSL/refs/heads/main/ssl/myboltip.com"
 
 FILES=(ca.pem cert.pem fullchain.pem privkey.pem)
 SERVICES=(bolt-nginx vsftpd dovecot postfix rspamd)
@@ -13,22 +12,21 @@ if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
   exit 1
 fi
 
-if [[ ! -d "${SOURCE_DIR}" ]]; then
-  echo "Source directory not found: ${SOURCE_DIR}" >&2
+if ! command -v curl >/dev/null 2>&1; then
+  echo "curl is required" >&2
   exit 1
 fi
 
-for file in "${FILES[@]}"; do
-  if [[ ! -f "${SOURCE_DIR}/${file}" ]]; then
-    echo "Missing source file: ${SOURCE_DIR}/${file}" >&2
-    exit 1
-  fi
-done
+tmpdir="$(mktemp -d)"
+trap 'rm -rf "${tmpdir}"' EXIT
 
 install -d -m 755 "${TARGET_DIR}"
 
 for file in "${FILES[@]}"; do
-  install -m 644 "${SOURCE_DIR}/${file}" "${TARGET_DIR}/${file}"
+  url="${SOURCE_BASE_URL}/${file}"
+  echo "Downloading ${file}..."
+  curl -fsSL "${url}" -o "${tmpdir}/${file}"
+  install -m 644 "${tmpdir}/${file}" "${TARGET_DIR}/${file}"
 done
 
 chmod 600 "${TARGET_DIR}/privkey.pem"
